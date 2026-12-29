@@ -20,7 +20,7 @@ use pipewire_native::{
         client::Client,
         device::Device,
         factory::Factory,
-        link::Link,
+        link::{Link, LinkState},
         metadata::Metadata,
         module::Module,
         node::Node,
@@ -30,6 +30,21 @@ use pipewire_native::{
     },
     some_closure, types, Id,
 };
+
+#[test]
+fn link_states_match_pipewire_during_disconnect_and_reconnect() {
+    for (value, state) in [
+        (-2_i32, LinkState::Error),
+        (-1, LinkState::Unlinked),
+        (0, LinkState::Init),
+        (1, LinkState::Negotiation),
+        (2, LinkState::Allocating),
+        (3, LinkState::Paused),
+        (4, LinkState::Active),
+    ] {
+        assert_eq!(LinkState::try_from(value as u32), Ok(state));
+    }
+}
 
 #[allow(unused)]
 struct TestContext {
